@@ -1,55 +1,31 @@
-from peppo.ir import *
+LUT = [d**d if d > 0 else 0 for d in range(10)]
 
 
-DIGIT_POW_LUT = [d**d if d > 0 else 0 for d in range(10)]
+def readless_lut(d, reduction_strategy):
+    xs = [
+        select(d==i, LUT[i], 0)
+        for i in range(10)
+    ]
+
+    return reduction_strategy(xs, Or)
 
 
-@proc
-def read_digit_pow(digit):
-    # a possible scheduling decision could be the
-    # placement of this constant in the memory hierarchy
-    lut = Constant(DIGIT_POW_LUT, name='lut')
+def compute_lut(d):
+    acc = 1
+    exp = d
+    squares = d
 
-    return MemRef(lut, digit)
+    for i in range(4):
+        term = select(exp&1, squares, 1)
 
+        acc = acc * term
+        exp = exp >> 1
+        squares = squares * squares
 
-@proc
-def read_digit_pow_branchless(digit):
-    # this is not a procedure! Recursion is carried to the end
-    def recursive_helper(ir, i):
-        if i == 10:
-            return ir
-        else:
-            return recursive_helper(
-                # I'll let LLVM lower the `select` instruction for the given target
-                Select(Eq(ir,i), DIGIT_POW_LUT[i], 0),
-                i+1)
-
-    return recursive_helper(digit, 0)
-
-
-# this function makes assumptions on the type of the input
-# in the future they will be encoded in type hints
-@proc
-def fast_digit_pow(digit, exp, BITS):
-    @proc
-    def fast_digit_pow_tail(digit, exp, i, squares, acc):
-        lsb = And(exp, 1)
-
-        return If(
-            Lt(i, BITS),
-            fast_pow_tail(
-                digit,
-                Shr(exp,1),
-                Add(i,1),
-                Mul(squares,squares),
-                Select(lsb, Add(acc, squares), acc)),
-            acc)
-
-    return fast_pow_tail(digit, exp, 0, digit, 0)
+    return select(d==0, 0, acc)
 
 
 if __name__ == '__main__':
-    pass
-
+    readless_lut_serial   = peppo.compile(readless_lut, serial_reduction, name='readless_lut_serial')
+    readless_lut_parallel = peppo.compile(readless_lut,   tree_reduction, name='readless_lut_parallel')
 
