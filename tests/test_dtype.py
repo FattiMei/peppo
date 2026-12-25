@@ -1,5 +1,5 @@
 import pytest
-from peppo.dsl.dtypes import IntType
+from peppo.dsl.core import IntType, Constant
 
 
 class TestIntType:
@@ -12,4 +12,11 @@ class TestIntType:
 
         assert(i32.can_represent(10))
         assert(not i32.can_represent(2**40))
+
+    def test_constant_constructor(self):
+        dtype = IntType(29)
+        zero = dtype(0)
+
+        assert(type(zero) == Constant)
+        assert(zero.dtype == dtype)
 

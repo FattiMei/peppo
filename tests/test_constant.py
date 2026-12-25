@@ -1,6 +1,5 @@
 import pytest
-from peppo.dsl.dtypes import IntType
-from peppo.dsl.constant import Constant
+from peppo.dsl.core import IntType, Constant
 
 
 class TestConstant:
