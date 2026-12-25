@@ -14,11 +14,14 @@ requires-python = ">=3.9"
 
 # runtime dependencies
 dependencies = [
-	"xdsl",
-	"llvmlite",
-	"ipykernel",
-	"pytest"
+	# "xdsl",
+	# "llvmlite",
+	# "ipykernel",
+	# "pytest"
 ]
+
+[tool.setuptools.packages.find]
+where = ["peppo"]
 
 [tool.pytest.ini_options]
 python_files = "tests/*.py"
