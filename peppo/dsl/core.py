@@ -4,6 +4,7 @@
 # to remove circular imports I had to put every class in one big file
 
 
+import math
 from enum import Enum
 
 
@@ -20,7 +21,11 @@ class IntType(DType):
 
     def can_represent(self, scalar):
         if type(scalar) == int:
-            return True
+            if scalar == 0:
+                return True # zero is always representable
+            else:
+                required_bits = math.ceil(math.log2(abs(scalar)))
+                return self.nbits >= required_bits
 
         return False
 
