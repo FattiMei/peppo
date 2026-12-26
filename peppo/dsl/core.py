@@ -29,6 +29,13 @@ class IntType(DType):
 
         return False
 
+    def __eq__(self, other):
+        if type(other) != IntType:
+            return False
+
+        return self.nbits == other.nbits
+
+
     # this is a quality of life method
     def __call__(self, scalar):
         return Constant(self, scalar)
