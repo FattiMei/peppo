@@ -47,9 +47,10 @@ i64 = IntType(64)
 
 
 class Scalar:
-    def __init__(self, dtype, shape = None):
+    def __init__(self, dtype, shape):
         self.dtype = dtype
         self.shape = shape
+        self.name = None
 
     # arithmetic
     def __add__   (self, x): return BinOp(self, x, BinOp.OpType.ADD)
@@ -74,6 +75,9 @@ class Scalar:
     def __gt__    (self, x): return BinOp(self, x, BinOp.OpType.GT)
     def __le__    (self, x): return BinOp(self, x, BinOp.OpType.LE)
     def __lt__    (self, x): return BinOp(self, x, BinOp.OpType.LT)
+
+    def __hash__(self):
+        return hash(id(self))
 
 
 class BinOp(Scalar):
@@ -131,6 +135,9 @@ class SelectOp(Scalar):
         self.cond = cond
         self.left = left
         self.right = right
+
+        assert(left.dtype == right.dtype)
+        self.dtype = left.dtype
 
 
 def select(cond, left, right):
