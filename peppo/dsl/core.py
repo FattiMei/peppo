@@ -119,6 +119,25 @@ class BinOp(Scalar):
         self.op_type = op_type
 
 
+class SelectOp(Scalar):
+    def __init__(self, cond, left, right):
+        self.cond = cond
+        self.left = left
+        self.right = right
+
+
+def select(cond, left, right):
+    # perform constant folding directly in here
+    if type(cond) == bool:
+        return left if cond else right
+
+    assert(cond.dtype == i1)
+    assert(left.dtype == right.dtype)
+    assert(left.shape == right.shape)
+
+    return SelectOp(cond, left, right)
+
+
 class Constant(Scalar):
     """
     This class represents numeric constants
